@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { portfolioData } from "@/lib/data";
+import { person } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   try {
-    const githubUsername = portfolioData.githubUsername;
+    const githubUsername = person.githubUsername;
 
     // Fallback data in case of API failure
     const fallbackStats = {

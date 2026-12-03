@@ -1,107 +1,91 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ScrollBackground from "@/components/ScrollBackground";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-import "animate.css";
-import { Maven_Pro } from "next/font/google";
-import { portfolioData } from "@/lib/data";
+import { SITE_URL, activeSocials, burgerApi, person } from "@/lib/data";
 
-const mavenPro = Maven_Pro({
-  weight: ["400", "500", "600", "700"],
-  style: ["normal"],
-  subsets: ["latin"],
-  display: "swap",
-});
+const title = `${person.name} | ${person.title} and creator of BurgerAPI`;
+const description = `${person.name} is a ${person.title.toLowerCase()} from ${person.location} and the creator of BurgerAPI, Pakistan’s first Bun.js framework. Explore his work on IsfhanOS, an interactive desktop in your browser.`;
 
-// Get website URL from environment variable or use default
-const websiteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://isfhan-ahmed.vercel.app";
-const siteName = `${portfolioData.personal.fullName} - Portfolio`;
-const title = `${portfolioData.personal.fullName} | Full Stack Developer & Creator of BurgerAPI`;
-const description = portfolioData.hero.description || "Full Stack Developer with expertise in TypeScript, JavaScript, PHP, and Python. Creator of BurgerAPI - Pakistan's first Bun.js Framework.";
-const imageUrl = `${websiteUrl}${portfolioData.personal.image}`;
-const keywords = [
-  "Isfhan Ahmed",
-  "Full Stack Developer",
-  "BurgerAPI",
-  "Bun.js",
-  "TypeScript",
-  "JavaScript",
-  "PHP",
-  "Python",
-  "Next.js",
-  "Portfolio",
-  "Web Developer",
-  "Backend Developer",
-  ...portfolioData.hero.languages,
-  ...portfolioData.skills.professional,
-  ...portfolioData.skills.webDevelopment,
-].join(", ");
-
-export const metadata = {
-  metadataBase: new URL(websiteUrl),
-  title: title,
-  description: description,
-  keywords: keywords,
-  authors: [{ name: portfolioData.personal.fullName }],
-  creator: portfolioData.personal.fullName,
-  publisher: portfolioData.personal.fullName,
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${person.name}` },
+  description,
+  applicationName: "IsfhanOS",
+  authors: [{ name: person.name, url: SITE_URL }],
+  creator: person.name,
+  keywords: [person.name, "Isfhan", "BurgerAPI", "burger-api", "Bun.js framework", "Pakistan’s first Bun.js framework", "Full Stack Developer Karachi", "Backend Developer Pakistan", "TypeScript", "Node.js", "Laravel", "Next.js"],
+  alternates: { canonical: "/" },
   openGraph: {
-    type: "website",
+    type: "profile",
     locale: "en_US",
-    url: websiteUrl,
-    siteName: siteName,
-    title: title,
-    description: description,
-    images: [
-      {
-        url: imageUrl,
-        width: 1200,
-        height: 630,
-        alt: `${portfolioData.personal.fullName} - Portfolio`,
-      },
-    ],
+    url: SITE_URL,
+    siteName: `${person.name}`,
+    title,
+    description,
+    firstName: "Isfhan",
+    lastName: "Ahmed",
+    images: [{ url: person.ogImage, width: 1024, height: 747, alt: `${person.name} in a BurgerAPI t-shirt at his desk` }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: title,
-    description: description,
-    images: [imageUrl],
-    creator: portfolioData.social.find((s) => s.name === "Twitter")?.url || undefined,
-  },
-  viewport: "width=device-width, initial-scale=1, maximum-scale=5",
-  alternates: {
-    canonical: websiteUrl,
-  },
+  twitter: { card: "summary_large_image", title, description, images: [person.ogImage] },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en">
-      <body className={`${mavenPro.className} relative min-h-screen`}>
-        {/* Scroll-based Background */}
-        <ScrollBackground />
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0D3B2B",
+};
 
-        <div className="relative z-10">
-          <Navbar />
-          {children}
-          <Footer />
-        </div>
-      </body>
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#person`,
+      name: person.name,
+      url: SITE_URL,
+      image: `${SITE_URL}${person.portrait}`,
+      jobTitle: person.title,
+      description: `${person.tagline}.`,
+      email: `mailto:${person.email}`,
+      address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
+      knowsAbout: ["Bun", "TypeScript", "Node.js", "API design", "PHP", "Laravel", "Python", "Machine learning"],
+      sameAs: activeSocials.map((s) => s.url).concat(burgerApi.github),
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      name: "BurgerAPI",
+      description: burgerApi.tagline,
+      url: burgerApi.site,
+      codeRepository: burgerApi.github,
+      programmingLanguage: "TypeScript",
+      runtimePlatform: "Bun",
+      license: "https://opensource.org/licenses/MIT",
+      author: { "@id": `${SITE_URL}/#person` },
+    },
+    {
+      "@type": "WebSite",
+      name: `${person.name}`,
+      alternateName: "IsfhanOS",
+      url: SITE_URL,
+      author: { "@id": `${SITE_URL}/#person` },
+    },
+  ],
+};
+
+// Runs before first paint: show the boot screen on the first visit of a session.
+const bootScript = `try{if(!sessionStorage.getItem('isfhanos-booted'))document.documentElement.classList.add('booting')}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

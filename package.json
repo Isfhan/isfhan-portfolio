@@ -1,41 +1,28 @@
 {
   "name": "isfhan-portfolio",
-  "version": "0.1.0",
-  "description": "A modern portfolio website with Neo Brutalism design built with Next.js 13",
+  "version": "2.0.0",
+  "description": "IsfhanOS: the interactive desktop portfolio of Isfhan Ahmed, creator of BurgerAPI",
   "private": true,
   "author": "Isfhan Ahmed",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/Isfhan/isfhan-portfolio"
-  },
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=22.0.0"
-  },
+  "repository": { "type": "git", "url": "https://github.com/Isfhan/isfhan-portfolio" },
+  "engines": { "bun": ">=1.0.0", "node": ">=20.0.0" },
   "scripts": {
-    "dev": "bun --bun next dev",
-    "build": "bun --bun next build",
-    "start": "bun --bun next start",
-    "lint": "bun --bun next lint"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
   },
   "dependencies": {
-    "@types/node": "20.2.5",
-    "@types/react": "18.2.8",
-    "@types/react-dom": "18.2.4",
-    "animate.css": "^4.1.1",
-    "autoprefixer": "10.4.14",
-    "class-variance-authority": "^0.6.0",
-    "clsx": "^1.2.1",
-    "eslint": "8.42.0",
-    "eslint-config-next": "13.4.4",
-    "lucide-react": "^0.236.0",
-    "next": "13.4.4",
-    "postcss": "8.4.24",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "tailwind-merge": "^1.13.0",
-    "tailwindcss": "3.3.2",
-    "tailwindcss-animate": "^1.0.5",
-    "typescript": "5.1.3"
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "next": "15.5.29",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.6",
+    "@types/react": "~19.2.0",
+    "@types/react-dom": "~19.2.0",
+    "typescript": "5.9.3"
   }
 }
