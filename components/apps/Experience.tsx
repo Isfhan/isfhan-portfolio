@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { jobs } from "@/lib/data";
+import { useTarget } from "@/components/os/context";
 
 export default function Experience() {
   const [sel, setSel] = useState(jobs[0].id);
   const job = jobs.find((j) => j.id === sel)!;
+  useTarget("experience", (key) => { if (jobs.some((j) => j.id === key)) setSel(key); });
 
   return (
     <div className="app exp">

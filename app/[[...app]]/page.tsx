@@ -6,6 +6,8 @@ import { person } from "@/lib/data";
 
 type Params = Promise<{ app?: string[] }>;
 
+const ogImage = (id: string, alt: string) => ({ url: `/og/${id}`, width: 1200, height: 630, alt: `${alt} on IsfhanOS` });
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -21,7 +23,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: def.description,
     alternates: { canonical: `/${def.id}` },
-    openGraph: { title: `${title} | ${person.name}`, description: def.description, url: `/${def.id}` },
+    openGraph: { title: `${title} | ${person.name}`, description: def.description, url: `/${def.id}`, images: [ogImage(def.id, title)] },
+    twitter: { card: "summary_large_image", title: `${title} | ${person.name}`, description: def.description, images: [ogImage(def.id, title)] },
   };
 }
 

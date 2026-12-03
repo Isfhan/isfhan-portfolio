@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BurgerMark } from "./Icons";
+import { OSLogo } from "./Icons";
 
 const LINES = [
   "IsfhanOS 1.0 (Karachi build)",
@@ -53,7 +53,7 @@ export default function Boot() {
   return (
     <div className="boot" aria-hidden={!active}>
       <div className="boot-inner">
-        <BurgerMark size={96} />
+        <OSLogo size={104} className="boot-logo" />
         <p className="boot-name">IsfhanOS</p>
         <div className="boot-bar"><span style={{ width: `${(shown / LINES.length) * 100}%` }} /></div>
         <pre className="boot-log">

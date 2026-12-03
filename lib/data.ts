@@ -169,6 +169,37 @@ export const skills: { group: string; note: string; items: string[] }[] = [
   },
 ];
 
+/**
+ * The Projects app. Repos and npm packages load live from GitHub and npm;
+ * these settings pick what goes first and tidy up the descriptions.
+ * Run `bun run update:projects` to refresh the saved copy in data/projects.json.
+ */
+export const projectsConfig = {
+  npmMaintainer: "isfhan",
+  /** shown first, in this order */
+  featured: [
+    "burger-api",
+    "burger-api-website",
+    "secure-file-transfer-client",
+    "isfhan-portfolio",
+    "modern-web-app-development-with-llm-assistance",
+    "age-gender-detection",
+  ],
+  /** never listed */
+  hidden: ["Isfhan"],
+  /** how many repos to show in total */
+  limit: 24,
+  /** nicer one-liners than the GitHub descriptions */
+  notes: {
+    "burger-api": "A fast, file-based API framework for Bun, with TypeScript and JavaScript. Pakistan’s first Bun.js framework.",
+    "burger-api-website": "The docs and website at burger-api.com.",
+    "secure-file-transfer-client": "One client for FTP, FTPS and SFTP transfers, published on npm.",
+    "isfhan-portfolio": "IsfhanOS, the site you are on: a desktop in the browser built with Next.js and React.",
+    "modern-web-app-development-with-llm-assistance": "Course material for building modern web apps with help from LLMs.",
+    "age-gender-detection": "Face, age and gender detection with OpenCV and a Caffe model.",
+  } as Record<string, string>,
+};
+
 export const burgerApi = {
   name: "BurgerAPI",
   tagline: "A fast, file-based API framework for Bun, with TypeScript and JavaScript",

@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { APPS, appById, type AppId } from "@/lib/apps";
 import { activeSocials, burgerApi, certificates, education, jobs, person, skills } from "@/lib/data";
 import { loadGithubStats } from "@/lib/useGithubStats";
+import { loadProjects } from "@/lib/useProjects";
 
 export type Ctx = {
   print: (node: ReactNode) => void;
   clear: () => void;
-  open: (id: AppId) => void;
+  open: (id: AppId, target?: string) => void;
   exit: () => void;
   run: (cmd: string) => void;
   cwd: string;
@@ -38,6 +39,7 @@ const A = ({ href, children }: { href: string; children: ReactNode }) => (
 /* ---------- virtual filesystem ---------- */
 const HOME = "~";
 const PROJECT_DIR = "~/burger-api";
+const REPOS_DIR = "~/projects";
 
 type FileFn = (ctx: Ctx) => void;
 const FILES: Record<string, Record<string, FileFn | "dir">> = {
@@ -62,6 +64,7 @@ END:VCARD`}</pre>,
       c.open("resume");
     },
     "burger-api": "dir",
+    projects: "dir",
   },
   [PROJECT_DIR]: {
     "README.md": (c) =>
@@ -85,6 +88,7 @@ const resolveDir = (cwd: string, arg?: string) => {
   const clean = arg.replace(/^\.\//, "").replace(/\/$/, "");
   if (cwd === HOME && (clean === "burger-api" || clean === "~/burger-api")) return PROJECT_DIR;
   if (clean === "~/burger-api") return PROJECT_DIR;
+  if ((cwd === HOME && clean === "projects") || clean === "~/projects") return REPOS_DIR;
   return null;
 };
 
@@ -203,6 +207,41 @@ export const COMMANDS: Record<string, Cmd> = {
           ))}
         </div>,
       ),
+  },
+  projects: {
+    desc: "Open source work, live from GitHub",
+    run: async (_a, c) => {
+      const { repos } = await loadProjects();
+      const w = Math.max(...repos.slice(0, 10).map((r) => r.name.length));
+      c.print(
+        <div>
+          {repos.slice(0, 10).map((r) => (
+            <p key={r.name}>
+              <Ok>★{String(r.stars).padStart(4, " ")}</Ok>  <Run cmd={`open projects ${r.name}`}>{r.name}</Run>{" ".repeat(w - r.name.length)}  <Dim>{r.language ?? ""}</Dim>
+            </p>
+          ))}
+          <p className="t-gap"><Dim>{repos.length} repos in</Dim> <Run cmd="ls projects">~/projects</Run><Dim>. See them all:</Dim> <Run cmd="open projects" /> <Dim>npm:</Dim> <Run cmd="npm" /></p>
+        </div>,
+      );
+    },
+  },
+  npm: {
+    desc: "Packages Isfhan publishes",
+    run: async (_a, c) => {
+      const { packages } = await loadProjects();
+      const w = Math.max(...packages.map((p) => p.name.length));
+      const total = packages.reduce((n, p) => n + (p.downloads ?? 0), 0);
+      c.print(
+        <div>
+          {packages.map((p) => (
+            <p key={p.name}>
+              <A href={p.url}>{p.name}</A>{" ".repeat(w - p.name.length)}  <Dim>v{p.version.padEnd(14, " ")}</Dim> {p.downloads !== null && <Ok>{p.downloads.toLocaleString("en-US")}/mo</Ok>}
+            </p>
+          ))}
+          <p className="t-gap"><Dim>{total.toLocaleString("en-US")} downloads in the last 30 days.</Dim> <Run cmd="open projects npm" /></p>
+        </div>,
+      );
+    },
   },
   burgerapi: {
     desc: "About the framework Isfhan built",
@@ -323,17 +362,23 @@ export const COMMANDS: Record<string, Cmd> = {
         );
         return;
       }
-      c.open(app.id);
+      const sub = a[1];
+      c.open(app.id, app.id === "projects" && sub ? (sub === "npm" ? "view:npm" : `repo:${sub}`) : undefined);
       c.print(<Dim>Opened {app.title}.</Dim>);
     },
   },
   ls: {
     desc: "List files",
-    run: (a, c) => {
+    run: async (a, c) => {
       const dir = a[0] ? resolveDir(c.cwd, a[0]) : c.cwd;
       const files = dir ? FILES[dir] ?? (dir === `~/${c.state.project}` ? null : undefined) : undefined;
       if (dir && c.state.project && dir === `~/${c.state.project}`) {
         c.print(<span><Acc>src/</Acc>  <Acc>node_modules/</Acc>  package.json  bun.lock  tsconfig.json</span>);
+        return;
+      }
+      if (dir === REPOS_DIR) {
+        const { repos } = await loadProjects();
+        c.print(<span className="t-ls">{repos.map((r) => <Run key={r.name} cmd={`cat ${a[0] && c.cwd !== REPOS_DIR ? "projects/" : ""}${r.name}`}><Acc>{r.name}/</Acc></Run>)}</span>);
         return;
       }
       if (!files) { c.print(<Err>ls: {a[0]}: No such file or directory</Err>); return; }
@@ -361,11 +406,24 @@ export const COMMANDS: Record<string, Cmd> = {
   cat: {
     desc: "Read a file",
     usage: "cat <file>",
-    run: (a, c) => {
+    run: async (a, c) => {
       if (!a[0]) { c.print(<span>Usage: cat &lt;file&gt;. Try <Run cmd="ls" /></span>); return; }
       const path = a[0].replace(/^\.\//, "");
       const [dirPart, file] = path.includes("/") ? [path.slice(0, path.lastIndexOf("/")), path.slice(path.lastIndexOf("/") + 1)] : [null, path];
       const dir = dirPart ? resolveDir(c.cwd, dirPart) : c.cwd;
+      if (dir === REPOS_DIR) {
+        const { repos } = await loadProjects();
+        const r = repos.find((x) => x.name.toLowerCase() === file.toLowerCase());
+        if (!r) { c.print(<Err>cat: {a[0]}: No such repo</Err>); return; }
+        c.print(
+          <div>
+            <p><Acc># {r.name}</Acc> <Dim>{r.language ?? ""} ★{r.stars}</Dim></p>
+            {r.description && <p>{r.description}</p>}
+            <p><Dim>code</Dim> <A href={r.url}>{r.url.replace("https://", "")}</A>{r.homepage && <> <Dim>live</Dim> <A href={r.homepage}>{r.homepage.replace(/^https?:\/\//, "")}</A></>}</p>
+          </div>,
+        );
+        return;
+      }
       const fn = dir ? FILES[dir]?.[file] : undefined;
       if (fn === "dir") { c.print(<Err>cat: {a[0]}: Is a directory</Err>); return; }
       if (!fn) { c.print(<Err>cat: {a[0]}: No such file</Err>); return; }
@@ -413,6 +471,7 @@ COMMANDS.burger = { ...COMMANDS.burgerapi, hidden: true };
 COMMANDS.exp = { ...COMMANDS.experience, hidden: true };
 COMMANDS.socials = { ...COMMANDS.contact, hidden: true };
 COMMANDS.ll = { ...COMMANDS.ls, hidden: true };
+COMMANDS.repos = { ...COMMANDS.projects, hidden: true };
 
 export function completions(cwd: string, project: string | null): string[] {
   const files = Object.keys(FILES[cwd] ?? {});

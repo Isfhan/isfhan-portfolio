@@ -40,6 +40,15 @@ export function AppIcon({ id, size = 56 }: { id: AppId; size?: number }) {
           <image href="/burgerapi-logo.png" x="7" y="7" width="50" height="50" />
         </svg>
       );
+    case "projects":
+      return (
+        <svg {...common}>
+          <rect width="64" height="64" rx="15" fill={C.bun} />
+          <path d="M10 20a4 4 0 0 1 4-4h11l5 5h20a4 4 0 0 1 4 4v3H10z" fill={C.mustard} />
+          <rect x="10" y="24" width="44" height="26" rx="4" fill={C.green} />
+          <path d="M27 31l-5 6 5 6M37 31l5 6-5 6" stroke={C.cream} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
     case "terminal":
       return (
         <svg {...common}>
@@ -88,6 +97,11 @@ export function AppIcon({ id, size = 56 }: { id: AppId; size?: number }) {
         </svg>
       );
   }
+}
+
+/** The IsfhanOS logo: Isfhan's avatar, cropped round. */
+export function OSLogo({ size = 18, className }: { size?: number; className?: string }) {
+  return <img src="/os-logo.png" width={size} height={size} alt="" aria-hidden="true" className={"os-logo" + (className ? " " + className : "")} />;
 }
 
 /** The official BurgerAPI mascot logo. */

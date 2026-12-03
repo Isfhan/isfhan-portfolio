@@ -10,9 +10,17 @@ Next.js 15 (App Router), React 19 and TypeScript, with no UI libraries.
 
 ## Screenshots
 
+| Projects (live from GitHub and npm) | Spotlight search (⌘K / Ctrl+K) |
+| --- | --- |
+| ![Projects app](docs/screenshots/projects.png) | ![Spotlight search](docs/screenshots/spotlight.png) |
+
 | Boot screen | Terminal (`neofetch`, `ls`) |
 | --- | --- |
 | ![Boot screen](docs/screenshots/boot.png) | ![Terminal app](docs/screenshots/terminal.png) |
+
+| Terminal (`npm`) | Share image for `/burger-api` |
+| --- | --- |
+| ![The npm command in the terminal](docs/screenshots/terminal-npm.png) | ![Generated share image](docs/screenshots/share-burger-api.png) |
 
 | BurgerAPI | Experience |
 | --- | --- |
@@ -28,16 +36,20 @@ Next.js 15 (App Router), React 19 and TypeScript, with no UI libraries.
 
 On phones the desktop turns into a home screen, and each app opens full screen:
 
-| Mobile home | Mobile app |
-| --- | --- |
-| <img src="docs/screenshots/mobile-home.png" width="260" alt="Mobile home screen"> | <img src="docs/screenshots/mobile-about.png" width="260" alt="About app on mobile"> |
+| Mobile home | Mobile app | Mobile projects |
+| --- | --- | --- |
+| <img src="docs/screenshots/mobile-home.png" width="240" alt="Mobile home screen"> | <img src="docs/screenshots/mobile-about.png" width="240" alt="About app on mobile"> | <img src="docs/screenshots/mobile-projects.png" width="240" alt="Projects app on mobile"> |
 
 ## Features
 
 - **Boot screen** on the first visit of each session. Press any key to skip it.
 - **Desktop with a window manager**: draggable and resizable windows, a dock, desktop icons, a menu bar with a live Karachi clock, and sticky notes.
-- **Eight apps**: About, Experience, BurgerAPI, Terminal, Skills, Education, Contact and Résumé.
-- **A working terminal** with `help`, `neofetch`, `ls`, `cd`, `cat`, `bunx @burger-api/cli create`, `sudo hire isfhan` and more, all backed by a small virtual filesystem.
+- **Nine apps**: About, Experience, BurgerAPI, Projects, Terminal, Skills, Education, Contact and Résumé.
+- **Projects**: a Finder-style browser of GitHub repos and npm packages, filtered by language, with stars and monthly downloads. It is live from GitHub and npm (cached for an hour) and falls back to `data/projects.json`.
+- **Spotlight search**: press **⌘K** (Ctrl+K on Windows and Linux), or the search icon in the menu bar, to find any app, repo, package, job, skill, certificate or terminal command. Results open the right app at the right item.
+- **Share images**: every app has its own 1200×630 Open Graph image (`/og/home`, `/og/burger-api`…), drawn at build time, so links look good on LinkedIn, X and WhatsApp.
+- **IsfhanOS logo**: a round avatar on the boot screen, in the menu bar and as the favicon.
+- **A working terminal** with `help`, `neofetch`, `ls`, `cd`, `cat`, `bunx @burger-api/cli create`, `sudo hire isfhan` and more, plus `projects`, `npm`, `ls projects` and `open projects <repo>`, all backed by a small virtual filesystem.
 - **A real URL per app** (`/about`, `/terminal`…), each server-rendered with its own title and description, so the content can be indexed and shared.
 - **Live GitHub stats**, falling back to `data/github-stats.json`.
 - **SEO**: sitemap, robots.txt, and schema.org Person and SoftwareSourceCode data.
@@ -60,7 +72,9 @@ bun run build    # production build
 ## Deploy on Vercel
 
 1. Push this repo. Vercel builds it as a normal Next.js app.
-2. In **Project → Settings → Environment Variables**, set `NEXT_PUBLIC_SITE_URL` to your real domain, for example `https://isfhan.dev`. It is used for canonical links, the sitemap and Google’s Person data.
+2. Optional: in **Project → Settings → Environment Variables**, set
+   - `NEXT_PUBLIC_SITE_URL` if you add a custom domain. It defaults to `https://isfhan-portfolio.vercel.app` and is used for canonical links, share images, the sitemap and Google’s Person data.
+   - `GITHUB_TOKEN` (a fine-grained token with no extra permissions) to lift GitHub’s limit of 60 unauthenticated requests an hour.
 3. Redeploy.
 
 ## Edit the content
@@ -68,6 +82,12 @@ bun run build    # production build
 Everything the site says lives in **`lib/data.ts`**: bio, jobs, education, certificates, skills, BurgerAPI details and social links. The desktop apps, the terminal commands, the SEO data and the sitemap all read from that file.
 
 To add your **X, Facebook or Instagram**, fill in the `url` and `handle` in the `socials` list. Empty entries are hidden everywhere.
+
+**Projects** come from GitHub and npm. In `projectsConfig` in `lib/data.ts` you choose which repos are pinned (and in what order), hide repos, and write nicer one-line descriptions. Refresh the saved copy that the app shows first and falls back to with:
+
+```bash
+bun run update:projects
+```
 
 ## How it’s put together
 
@@ -77,8 +97,11 @@ To add your **X, Facebook or Instagram**, fill in the `url` and `handle` in the 
 | `app/layout.tsx` | Fonts, metadata, Person and BurgerAPI structured data, the boot-screen script |
 | `app/sitemap.ts`, `app/robots.ts` | Sitemap and robots.txt |
 | `app/api/github-stats/route.ts` | Live GitHub numbers (falls back to `data/github-stats.json`) |
-| `components/os/` | Window manager, boot screen, icons |
-| `components/apps/` | The apps: About, Experience, BurgerAPI, Terminal, Skills, Education, Contact, Résumé |
+| `app/api/projects/route.ts`, `lib/projects.ts` | Repos and npm packages with download counts, cached for an hour (falls back to `data/projects.json`) |
+| `app/og/[id]/route.tsx` | Share images for every app, drawn with `next/og` using the fonts in `assets/fonts` |
+| `components/os/` | Window manager, boot screen, Spotlight search, icons |
+| `components/apps/` | The apps: About, Experience, BurgerAPI, Projects, Terminal, Skills, Education, Contact, Résumé |
+| `scripts/update-projects.ts` | Refreshes `data/projects.json` |
 | `lib/terminal/commands.tsx` | Every terminal command and the virtual filesystem |
 | `app/globals.css` | All styles and colour tokens |
 
@@ -98,10 +121,14 @@ uses: {
 1. Add it to `APPS` in `lib/apps.ts` (it gets a URL and a sitemap entry automatically).
 2. Create the component in `components/apps/`.
 3. Register it in `VIEWS` in `components/os/OS.tsx` and give it an icon in `components/os/Icons.tsx`.
+4. Add its headline to `copy()` in `app/og/[id]/route.tsx` so it gets a share image.
+
+To let Spotlight or the terminal open your app at one item, call `os.open("your-app", "some-key")` and handle the key with `useTarget("your-app", (key) => …)` inside the app.
 
 ## Getting found on Google
 
 - Every app has a real URL with server-rendered text, so search engines can read it without running the desktop.
 - `app/layout.tsx` publishes a schema.org **Person** linked to your GitHub, LinkedIn, YouTube and Medium (`sameAs`), plus **SoftwareSourceCode** for BurgerAPI. This helps Google connect your name to your profiles and the framework.
 - After deploying, add the site in [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`.
+- Share images make links look good when people post them. Check one with the [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) after deploying.
 - Link to the site from your GitHub profile, LinkedIn, the BurgerAPI README and burger-api.com. Links from your own profiles are the strongest signal that the site is you.

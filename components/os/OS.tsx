@@ -7,7 +7,8 @@ import { useKarachiTime } from "@/lib/useKarachiTime";
 import { OSContext, type OSApi } from "./context";
 import Window, { type Win } from "./Window";
 import Boot from "./Boot";
-import { AppIcon, BurgerMark, Glyph } from "./Icons";
+import { AppIcon, BurgerMark, OSLogo } from "./Icons";
+import Spotlight from "./Spotlight";
 
 import About from "@/components/apps/About";
 import Experience from "@/components/apps/Experience";
@@ -17,11 +18,13 @@ import Skills from "@/components/apps/Skills";
 import Education from "@/components/apps/Education";
 import Contact from "@/components/apps/Contact";
 import Resume from "@/components/apps/Resume";
+import Projects from "@/components/apps/Projects";
 
 const VIEWS: Record<AppId, () => ReactNode> = {
   about: () => <About />,
   experience: () => <Experience />,
   "burger-api": () => <BurgerApi />,
+  projects: () => <Projects />,
   terminal: () => <Terminal />,
   skills: () => <Skills />,
   education: () => <Education />,
@@ -32,6 +35,7 @@ const VIEWS: Record<AppId, () => ReactNode> = {
 const DESKTOP_ICONS: { id: AppId; label: string }[] = [
   { id: "about", label: "About.me" },
   { id: "burger-api", label: "BurgerAPI" },
+  { id: "projects", label: "Projects" },
   { id: "terminal", label: "Terminal" },
   { id: "experience", label: "Experience" },
   { id: "resume", label: "Résumé.pdf" },
@@ -57,6 +61,9 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [bootKey, setBootKey] = useState(0);
   const [pending, setPending] = useState<OSApi["pending"]>(null);
+  const [target, setTarget] = useState<OSApi["target"]>(null);
+  const [spotOpen, setSpotOpen] = useState(false);
+  const [isMac, setIsMac] = useState(true);
   const zRef = useRef(20);
   const deskRef = useRef<HTMLDivElement>(null);
   const time = useKarachiTime();
@@ -105,8 +112,9 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
   const topWin = visible.reduce<Win | null>((a, w) => (!a || w.z > a.z ? w : a), null);
   const topId = (topWin?.id as AppId) ?? null;
 
-  const open = useCallback((id: AppId) => {
+  const open = useCallback((id: AppId, key?: string) => {
     setMenuOpen(false);
+    if (key) setTarget({ app: id, key, nonce: Date.now() });
     setWins((ws) => {
       const z = ++zRef.current;
       const existing = ws.find((w) => w.id === id);
@@ -141,10 +149,34 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
     setBootKey((k) => k + 1);
   }, []);
 
+  const search = useCallback(() => { setMenuOpen(false); setSpotOpen(true); }, []);
+
   const api = useMemo<OSApi>(
-    () => ({ open, close, run, restart, pending, consumePending: () => setPending(null) }),
-    [open, close, run, restart, pending],
+    () => ({ open, close, run, restart, search, pending, consumePending: () => setPending(null), target }),
+    [open, close, run, restart, search, pending, target],
   );
+
+  // ⌘K / Ctrl+K opens Spotlight from anywhere, even inside the terminal
+  useEffect(() => {
+    setIsMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent));
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+        if (document.documentElement.classList.contains("booting")) return;
+        e.preventDefault();
+        setSpotOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // hand focus back to wherever it was when Spotlight closes
+  const lastFocus = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (spotOpen) lastFocus.current = document.activeElement as HTMLElement | null;
+    else if (lastFocus.current?.isConnected) lastFocus.current.focus();
+  }, [spotOpen]);
+  const closeSpot = useCallback(() => setSpotOpen(false), []);
 
   // keep the address bar and the tab title in step with the front window
   const mounted = useRef(false);
@@ -186,11 +218,12 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
     <OSContext.Provider value={api}>
       <div className="os">
         <Boot key={bootKey} />
+        {spotOpen && <Spotlight onClose={closeSpot} />}
 
         <div className="menubar">
           <div className="menu">
             <button type="button" className="menu-btn brand" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
-              <BurgerMark size={20} /> <span>IsfhanOS</span>
+              <OSLogo size={20} /> <span>IsfhanOS</span>
             </button>
             {menuOpen && (
               <div className="menu-pop" role="menu">
@@ -200,6 +233,7 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
                   </button>
                 ))}
                 <hr />
+                <button type="button" role="menuitem" onClick={search}>Search… <kbd className="menu-kbd">{isMac ? "⌘K" : "Ctrl K"}</kbd></button>
                 <button type="button" role="menuitem" onClick={restart}>Restart IsfhanOS</button>
                 <a role="menuitem" href="https://github.com/Isfhan/isfhan-portfolio" target="_blank" rel="noopener">View source on GitHub</a>
               </div>
@@ -207,6 +241,10 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
           </div>
           <span className="menu-app">{topTitle}</span>
           <span className="menu-fill" />
+          <button type="button" className="menu-btn menu-search" onClick={search} aria-label="Search" title={isMac ? "Search (⌘K)" : "Search (Ctrl+K)"}>
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2.2" fill="none" /><path d="M16 16l4.5 4.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+            <kbd className="menu-kbd" suppressHydrationWarning>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+          </button>
           <button type="button" className="menu-btn hire" onClick={() => open("contact")}>Hire me</button>
           <span className="menu-time" suppressHydrationWarning>{time ? `Karachi ${time}` : ""}</span>
         </div>
@@ -230,9 +268,14 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
             <div className="widget note">
               <p className="note-hi">Hi, I’m {person.firstName}.</p>
               <p>Welcome to my desktop. Open anything from the dock, drag windows around, or try the terminal.</p>
-              <button type="button" className="note-cmd" onClick={() => run("help")}>
-                <span>$</span> help
-              </button>
+              <div className="note-row">
+                <button type="button" className="note-cmd" onClick={() => run("help")}>
+                  <span>$</span> help
+                </button>
+                <button type="button" className="note-cmd" onClick={search}>
+                  <span suppressHydrationWarning>{isMac ? "⌘K" : "Ctrl K"}</span> search
+                </button>
+              </div>
             </div>
             <div className="widget ship">
               <p className="ship-label"><BurgerMark size={22} /> Now shipping</p>
