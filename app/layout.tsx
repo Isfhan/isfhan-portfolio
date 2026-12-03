@@ -1,6 +1,8 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ScrollBackground from "@/components/ScrollBackground";
+import PerspectiveGrid from "@/components/PerspectiveGrid";
+import MouseFollower from "@/components/MouseFollower";
+import GradientOverlay from "@/components/GradientOverlay";
 import "./globals.css";
 import "animate.css";
 import { Maven_Pro } from "next/font/google";
@@ -93,8 +95,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${mavenPro.className} relative min-h-screen`}>
-        {/* Scroll-based Background */}
-        <ScrollBackground />
+        {/* Gradient Overlay - Deepest layer */}
+        <GradientOverlay />
+
+        {/* 3D Perspective Grid */}
+        <PerspectiveGrid />
+
+        {/* Mouse Follower Effect */}
+        <MouseFollower />
 
         <div className="relative z-10">
           <Navbar />

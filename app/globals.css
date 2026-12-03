@@ -81,9 +81,40 @@
 @layer base {
   * {
     @apply border-border;
+    cursor: none !important; /* Hide default cursor for custom cursor effect */
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
+  
+  /* Interactive elements pulse animation */
+  a, button, [role="button"] {
+    transition: all 0.3s ease;
+  }
+  
+  a:hover, button:hover, [role="button"]:hover {
+    animation: pulse 0.5s ease-in-out;
+  }
 }
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Card interactions */
+.group:hover {
+  transform: translateY(-4px);
+  transition: transform 0.3s ease;
+}
+

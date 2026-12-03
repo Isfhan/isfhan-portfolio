@@ -5,7 +5,7 @@ import { portfolioData } from "@/lib/data";
 
 const Certifications = () => {
   const { certifications } = portfolioData;
-  
+
   const colors = ["bg-brutal-yellow", "bg-brutal-purple", "bg-brutal-cyan", "bg-brutal-pink", "bg-brutal-green"];
 
   return (
@@ -23,7 +23,10 @@ const Certifications = () => {
           return (
             <div
               key={index}
-              className="group bg-white border-2 border-black shadow-brutal hover:shadow-brutal-lg hover:-translate-y-2 transition-all duration-300"
+              className="group bg-white border-2 border-black shadow-brutal hover:shadow-brutal-lg transition-all duration-300 cursor-pointer"
+              style={{
+                transform: 'translateY(0)',
+              }}
             >
               {/* Image */}
               <div className="relative h-56 w-full overflow-hidden border-b-2 border-black">
@@ -33,15 +36,17 @@ const Certifications = () => {
                   fill
                   alt={cert.title}
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority={index < 3} // Prioritize first 3 images
+                  quality={90}
                 />
                 {/* Overlay badge */}
-                <div className={`absolute top-4 right-4 ${colorClass} border-2 border-black px-3 py-1 font-black text-xs uppercase shadow-brutal-sm`}>
+                <div className={`absolute top-4 right-4 ${colorClass} border-2 border-black px-3 py-1 font-black text-xs uppercase shadow-brutal-sm transform group-hover:scale-110 transition-transform duration-300`}>
                   Verified
                 </div>
               </div>
-              
+
               {/* Content */}
-              <div className={`p-6 ${colorClass} border-b-2 border-black`}>
+              <div className={`p-6 ${colorClass} border-b-2 border-black transition-all duration-300 group-hover:brightness-110`}>
                 <Link
                   href={cert.link}
                   target="_blank"
@@ -49,11 +54,11 @@ const Certifications = () => {
                 >
                   <h3 className="text-lg font-black uppercase tracking-tight flex items-start gap-2 text-black">
                     <span className="flex-1">{cert.title}</span>
-                    <ExternalLink className="w-5 h-5 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity" />
+                    <ExternalLink className="w-5 h-5 shrink-0 opacity-70 group-hover:opacity-100 group-hover:rotate-12 transition-all" />
                   </h3>
                 </Link>
               </div>
-              
+
               <div className="p-4 bg-white">
                 <p className="text-sm font-bold text-gray-600 uppercase tracking-widest">
                   {cert.provider}
@@ -76,10 +81,10 @@ const Certifications = () => {
                 "#"
               }
               target="_blank"
-              className="inline-flex items-center gap-2 bg-black text-white px-8 py-4 text-xl font-bold uppercase tracking-wider hover:bg-white hover:text-black hover:scale-105 transition-all border-2 border-transparent hover:border-black shadow-brutal"
+              className="group inline-flex items-center gap-2 bg-black text-white px-8 py-4 text-xl font-bold uppercase tracking-wider hover:bg-white hover:text-black hover:scale-105 hover:translate-y-[-4px] transition-all border-2 border-transparent hover:border-black shadow-brutal hover:shadow-brutal-lg"
             >
-              <ExternalLink className="w-6 h-6" />
-              View on LinkedIn
+              <ExternalLink className="w-6 h-6 group-hover:rotate-12 transition-transform" />
+              <span className="group-hover:tracking-widest transition-all">View on LinkedIn</span>
             </Link>
           </div>
           {/* Decorative Background Pattern */}
