@@ -9,8 +9,10 @@ Next.js 15 (App Router), React 19 and TypeScript, with no UI libraries.
 Try it from your own terminal too:
 
 ```bash
-curl isfhan-portfolio.vercel.app
+curl -L isfhan-portfolio.vercel.app
 ```
+
+(`-L` follows Vercel’s redirect from http to https. `curl https://isfhan-portfolio.vercel.app` works too.)
 
 > **Looking for the old site?** The previous Neo Brutalism portfolio (v1, Next.js 13 + Tailwind) is kept on the [`v1`](../../tree/v1) branch.
 
@@ -28,7 +30,7 @@ curl isfhan-portfolio.vercel.app
 | --- | --- |
 | ![The npm command in the terminal](docs/screenshots/terminal-npm.png) | ![Generated share image](docs/screenshots/share-burger-api.png) |
 
-| `curl isfhan-portfolio.vercel.app` | Burger Snake (`snake`) |
+| `curl -L isfhan-portfolio.vercel.app` | Burger Snake (`snake`) |
 | --- | --- |
 | ![Profile card from curl](docs/screenshots/terminal-curl.png) | ![Burger Snake in the terminal](docs/screenshots/terminal-snake.png) |
 
@@ -63,7 +65,7 @@ On phones the desktop turns into a home screen, and each app opens full screen:
 - **Spotlight search**: press **⌘K** (Ctrl+K on Windows and Linux), or the search icon in the menu bar, to find any app, repo, package, job, skill, certificate or terminal command. Results open the right app at the right item.
 - **Live BurgerAPI numbers**: the BurgerAPI app shows GitHub stars, the latest version and npm downloads across `burger-api` and every `@burger-api/*` package, with a 30-day sparkline you can hover. The “Now shipping” note on the desktop and the `burgerapi` command show them too.
 - **Terminal toys**: `snake` (eat the burgers; arrow keys, WASD or swipe, with a D-pad on phones), `matrix`, `cowsay`, `fortune`, and Tab completion that fills in what matches share, like bash.
-- **`curl isfhan-portfolio.vercel.app`**: command-line clients (curl, wget, HTTPie) asking for the home page get a coloured text profile card instead of HTML. Add `/api/card?plain` for no colours. The browser terminal prints the same card.
+- **`curl -L isfhan-portfolio.vercel.app`**: command-line clients (curl, wget, HTTPie) asking for the home page get a coloured text profile card instead of HTML. Add `/api/card?plain` for no colours. The browser terminal prints the same card.
 - **Share images**: every app has its own 1200×630 Open Graph image (`/og/home`, `/og/burger-api`…), drawn at build time, so links look good on LinkedIn, X and WhatsApp.
 - **IsfhanOS logo**: a round avatar on the boot screen, in the menu bar and as the favicon.
 - **A working terminal** with `help`, `neofetch`, `ls`, `cd`, `cat`, `bunx @burger-api/cli create`, `sudo hire isfhan` and more, plus `projects`, `npm`, `ls projects` and `open projects <repo>`, all backed by a small virtual filesystem.

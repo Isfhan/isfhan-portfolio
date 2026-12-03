@@ -370,7 +370,7 @@ export const COMMANDS: Record<string, Cmd> = {
   },
   curl: {
     desc: "Isfhan’s profile card, the terminal way",
-    usage: `curl ${SITE_HOST}`,
+    usage: `curl -L ${SITE_HOST}`,
     run: async (a, c) => {
       const target = a.find((x) => !x.startsWith("-")) ?? "";
       if (!target || target.includes(SITE_HOST) || /isfhan/i.test(target)) {
@@ -379,11 +379,11 @@ export const COMMANDS: Record<string, Cmd> = {
         const { burger } = await loadProjects();
         c.print(<CardView lines={cardBody(burger)} />);
         c.print(<CardView lines={[cardFooter]} bare />);
-        c.print(<Dim>Works in your real terminal too: <span className="t-acc">curl {SITE_HOST}</span></Dim>);
+        c.print(<Dim>Works in your real terminal too: <span className="t-acc">curl -L {SITE_HOST}</span> <Dim>(-L follows the redirect to https)</Dim></Dim>);
         return;
       }
       if (!/^(https?:\/\/)?(localhost|127\.0\.0\.1)/.test(target)) {
-        c.print(<Err>curl: (6) Could not resolve host: {target.replace(/^https?:\/\//, "").split("/")[0]}. <Dim>This terminal only reaches</Dim> <Run cmd={`curl ${SITE_HOST}`} /></Err>);
+        c.print(<Err>curl: (6) Could not resolve host: {target.replace(/^https?:\/\//, "").split("/")[0]}. <Dim>This terminal only reaches</Dim> <Run cmd={`curl -L ${SITE_HOST}`} /></Err>);
         return;
       }
       if (!c.state.serving) { c.print(<Err>curl: (7) Failed to connect. Start the server with bun run dev.</Err>); return; }
@@ -579,7 +579,7 @@ export function completions(cwd: string, project: string | null): string[] {
     ...APPS.map((a) => `open ${a.id}`),
     burgerApi.create,
     "sudo hire isfhan",
-    `curl ${SITE_HOST}`,
+    `curl -L ${SITE_HOST}`,
     "open projects npm",
     ...peekProjects().repos.flatMap((r) => [`open projects ${r.name}`, ...(cwd === REPOS_DIR ? [`cat ${r.name}`] : [])]),
     ...(project ? [`cd ${project}`, "bun run dev"] : []),

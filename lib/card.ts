@@ -1,7 +1,7 @@
 /**
- * The text-only profile card. `curl isfhan-portfolio.vercel.app` gets it with ANSI
+ * The text-only profile card. `curl -L isfhan-portfolio.vercel.app` gets it with ANSI
  * colours (see middleware.ts and app/api/card), and the browser terminal prints the
- * same card with `curl isfhan-portfolio.vercel.app`.
+ * same card with `curl -L isfhan-portfolio.vercel.app`.
  */
 import { SITE_URL, activeSocials, burgerApi, jobs, person } from "@/lib/data";
 import type { BurgerStats } from "@/lib/projects";
