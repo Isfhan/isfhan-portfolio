@@ -28,7 +28,21 @@ export type Pkg = {
   downloads: number | null;
 };
 
-export type ProjectsData = { repos: Repo[]; packages: Pkg[]; updatedAt: string; live?: boolean };
+/** BurgerAPI at a glance: the repo plus every package it publishes (burger-api and @burger-api/*). */
+export type BurgerStats = {
+  stars: number;
+  forks: number;
+  version: string;
+  /** downloads across all BurgerAPI packages in the last 30 days */
+  downloads: number;
+  /** the same, per day, oldest first */
+  daily: { day: string; downloads: number }[];
+  packages: string[];
+};
+
+export type ProjectsData = { repos: Repo[]; packages: Pkg[]; burger: BurgerStats; updatedAt: string; live?: boolean };
+
+export const isBurgerPackage = (name: string) => name === "burger-api" || name.startsWith("@burger-api/");
 
 type GhRepo = {
   name: string; description: string | null; html_url: string; homepage: string | null; language: string | null;
@@ -110,14 +124,42 @@ export async function fetchPackages(): Promise<Pkg[]> {
     .sort((a, b) => (b.downloads ?? -1) - (a.downloads ?? -1));
 }
 
-/** Loads both lists. A source that fails falls back to the saved copy. */
-export async function fetchProjects(saved: ProjectsData): Promise<ProjectsData> {
-  const [repos, packages] = await Promise.allSettled([fetchRepos(), fetchPackages()]);
-  const ok = repos.status === "fulfilled" && packages.status === "fulfilled";
+type NpmRange = { downloads: { day: string; downloads: number }[] };
+
+/** Daily downloads for every BurgerAPI package over the last 30 days, added up per day. */
+export async function fetchBurger(repos: Repo[], packages: Pkg[]): Promise<BurgerStats> {
+  const names = packages.map((p) => p.name).filter(isBurgerPackage);
+  const ranges = await Promise.all(
+    names.map((n) => getJson<NpmRange>(`https://api.npmjs.org/downloads/range/last-month/${n}`)),
+  );
+  const byDay = new Map<string, number>();
+  for (const r of ranges) for (const d of r.downloads) byDay.set(d.day, (byDay.get(d.day) ?? 0) + d.downloads);
+  const daily = [...byDay.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([day, downloads]) => ({ day, downloads }));
+  const repo = repos.find((r) => r.name === "burger-api");
   return {
-    repos: repos.status === "fulfilled" && repos.value.length ? repos.value : saved.repos,
-    packages: packages.status === "fulfilled" && packages.value.length ? packages.value : saved.packages,
+    stars: repo?.stars ?? 0,
+    forks: repo?.forks ?? 0,
+    version: packages.find((p) => p.name === "burger-api")?.version ?? "",
+    downloads: daily.reduce((n, d) => n + d.downloads, 0),
+    daily,
+    packages: names,
+  };
+}
+
+/** Loads everything. A source that fails falls back to the saved copy. */
+export async function fetchProjects(saved: ProjectsData): Promise<ProjectsData> {
+  const [r, p] = await Promise.allSettled([fetchRepos(), fetchPackages()]);
+  const repos = r.status === "fulfilled" && r.value.length ? r.value : saved.repos;
+  const packages = p.status === "fulfilled" && p.value.length ? p.value : saved.packages;
+  const burger = await fetchBurger(repos, packages).then(
+    (b) => (b.daily.length ? b : saved.burger),
+    () => saved.burger,
+  );
+  return {
+    repos,
+    packages,
+    burger,
     updatedAt: new Date().toISOString(),
-    live: ok,
+    live: r.status === "fulfilled" && p.status === "fulfilled" && burger !== saved.burger,
   };
 }

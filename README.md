@@ -6,6 +6,12 @@ Next.js 15 (App Router), React 19 and TypeScript, with no UI libraries.
 
 ![IsfhanOS desktop](docs/screenshots/desktop.png)
 
+Try it from your own terminal too:
+
+```bash
+curl isfhan-portfolio.vercel.app
+```
+
 > **Looking for the old site?** The previous Neo Brutalism portfolio (v1, Next.js 13 + Tailwind) is kept on the [`v1`](../../tree/v1) branch.
 
 ## Screenshots
@@ -22,6 +28,14 @@ Next.js 15 (App Router), React 19 and TypeScript, with no UI libraries.
 | --- | --- |
 | ![The npm command in the terminal](docs/screenshots/terminal-npm.png) | ![Generated share image](docs/screenshots/share-burger-api.png) |
 
+| `curl isfhan-portfolio.vercel.app` | Burger Snake (`snake`) |
+| --- | --- |
+| ![Profile card from curl](docs/screenshots/terminal-curl.png) | ![Burger Snake in the terminal](docs/screenshots/terminal-snake.png) |
+
+| `matrix` | `cowsay` and `fortune` |
+| --- | --- |
+| ![Matrix rain in the terminal](docs/screenshots/terminal-matrix.png) | ![cowsay and fortune](docs/screenshots/terminal-cowsay.png) |
+
 | BurgerAPI | Experience |
 | --- | --- |
 | ![BurgerAPI app](docs/screenshots/burger-api.png) | ![Experience app](docs/screenshots/experience.png) |
@@ -36,9 +50,9 @@ Next.js 15 (App Router), React 19 and TypeScript, with no UI libraries.
 
 On phones the desktop turns into a home screen, and each app opens full screen:
 
-| Mobile home | Mobile app | Mobile projects |
-| --- | --- | --- |
-| <img src="docs/screenshots/mobile-home.png" width="240" alt="Mobile home screen"> | <img src="docs/screenshots/mobile-about.png" width="240" alt="About app on mobile"> | <img src="docs/screenshots/mobile-projects.png" width="240" alt="Projects app on mobile"> |
+| Mobile home | Mobile app | Mobile projects | Mobile BurgerAPI |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/mobile-home.png" width="200" alt="Mobile home screen"> | <img src="docs/screenshots/mobile-about.png" width="200" alt="About app on mobile"> | <img src="docs/screenshots/mobile-projects.png" width="200" alt="Projects app on mobile"> | <img src="docs/screenshots/mobile-burger-api.png" width="200" alt="BurgerAPI app with live numbers on mobile"> |
 
 ## Features
 
@@ -47,6 +61,9 @@ On phones the desktop turns into a home screen, and each app opens full screen:
 - **Nine apps**: About, Experience, BurgerAPI, Projects, Terminal, Skills, Education, Contact and Résumé.
 - **Projects**: a Finder-style browser of GitHub repos and npm packages, filtered by language, with stars and monthly downloads. It is live from GitHub and npm (cached for an hour) and falls back to `data/projects.json`.
 - **Spotlight search**: press **⌘K** (Ctrl+K on Windows and Linux), or the search icon in the menu bar, to find any app, repo, package, job, skill, certificate or terminal command. Results open the right app at the right item.
+- **Live BurgerAPI numbers**: the BurgerAPI app shows GitHub stars, the latest version and npm downloads across `burger-api` and every `@burger-api/*` package, with a 30-day sparkline you can hover. The “Now shipping” note on the desktop and the `burgerapi` command show them too.
+- **Terminal toys**: `snake` (eat the burgers; arrow keys, WASD or swipe, with a D-pad on phones), `matrix`, `cowsay`, `fortune`, and Tab completion that fills in what matches share, like bash.
+- **`curl isfhan-portfolio.vercel.app`**: command-line clients (curl, wget, HTTPie) asking for the home page get a coloured text profile card instead of HTML. Add `/api/card?plain` for no colours. The browser terminal prints the same card.
 - **Share images**: every app has its own 1200×630 Open Graph image (`/og/home`, `/og/burger-api`…), drawn at build time, so links look good on LinkedIn, X and WhatsApp.
 - **IsfhanOS logo**: a round avatar on the boot screen, in the menu bar and as the favicon.
 - **A working terminal** with `help`, `neofetch`, `ls`, `cd`, `cat`, `bunx @burger-api/cli create`, `sudo hire isfhan` and more, plus `projects`, `npm`, `ls projects` and `open projects <repo>`, all backed by a small virtual filesystem.
@@ -102,6 +119,9 @@ bun run update:projects
 | `components/os/` | Window manager, boot screen, Spotlight search, icons |
 | `components/apps/` | The apps: About, Experience, BurgerAPI, Projects, Terminal, Skills, Education, Contact, Résumé |
 | `scripts/update-projects.ts` | Refreshes `data/projects.json` |
+| `middleware.ts`, `app/api/card/route.ts`, `lib/card.ts` | The text profile card for `curl` |
+| `components/apps/BurgerStats.tsx` | Live BurgerAPI numbers and the downloads sparkline |
+| `components/apps/TerminalFx.tsx` | `snake` and `matrix`, which take over the terminal until you quit |
 | `lib/terminal/commands.tsx` | Every terminal command and the virtual filesystem |
 | `app/globals.css` | All styles and colour tokens |
 
@@ -113,6 +133,15 @@ Add an entry to `COMMANDS` in `lib/terminal/commands.tsx`:
 uses: {
   desc: "My desk setup",
   run: (_args, c) => c.print(<span>Two monitors, one cup of chai.</span>),
+},
+```
+
+Commands can also run a program that takes over the terminal: print a component and wait for it to finish, like `snake` does:
+
+```tsx
+snake: {
+  desc: "Eat as many burgers as you can",
+  run: (_a, c) => new Promise<void>((done) => c.print(<Snake onDone={() => done()} />)),
 },
 ```
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { APPS, appById, pathFor, type AppId } from "@/lib/apps";
 import { burgerApi, person } from "@/lib/data";
 import { useKarachiTime } from "@/lib/useKarachiTime";
+import { useProjects } from "@/lib/useProjects";
 import { OSContext, type OSApi } from "./context";
 import Window, { type Win } from "./Window";
 import Boot from "./Boot";
@@ -67,6 +68,8 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
   const zRef = useRef(20);
   const deskRef = useRef<HTMLDivElement>(null);
   const time = useKarachiTime();
+  const { burger } = useProjects();
+  const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
   const bounds = useCallback(() => deskRef.current?.getBoundingClientRect() ?? null, []);
 
@@ -281,6 +284,13 @@ export default function OS({ initialApp }: { initialApp: AppId | null }) {
               <p className="ship-label"><BurgerMark size={22} /> Now shipping</p>
               <p className="ship-title">BurgerAPI 1.0 beta</p>
               <p className="ship-body">Rewritten from the ground up with hooks, plugins and Standard Schema.</p>
+              {burger?.downloads > 0 && (
+                <button type="button" className="ship-stats" onClick={() => open("burger-api")} aria-label={`${burger.stars} GitHub stars, ${burger.downloads} npm downloads in the last 30 days, version ${burger.version}. Open BurgerAPI.`}>
+                  <span><b>★ {burger.stars}</b> stars</span>
+                  <span><b>{compact.format(burger.downloads)}</b> downloads/mo</span>
+                  <span className="ship-ver">v{burger.version}</span>
+                </button>
+              )}
               <button type="button" className="ship-run" onClick={() => run(burgerApi.create)}>
                 Run <code>create my-api</code>
               </button>

@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { APPS, appById, type AppId } from "@/lib/apps";
-import { activeSocials, burgerApi, certificates, education, jobs, person, skills } from "@/lib/data";
+import { SITE_URL, activeSocials, burgerApi, certificates, education, jobs, person, skills } from "@/lib/data";
 import { loadGithubStats } from "@/lib/useGithubStats";
-import { loadProjects } from "@/lib/useProjects";
+import { loadProjects, peekProjects } from "@/lib/useProjects";
+import { cardBody, cardFooter, type Line } from "@/lib/card";
+import { Matrix, Snake } from "@/components/apps/TerminalFx";
 
 export type Ctx = {
   print: (node: ReactNode) => void;
@@ -35,6 +37,63 @@ export const Run = ({ cmd, children }: { cmd: string; children?: ReactNode }) =>
 const A = ({ href, children }: { href: string; children: ReactNode }) => (
   <a className="t-link" href={href} target="_blank" rel="noopener">{children}</a>
 );
+
+const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
+
+const TONE: Record<string, string> = { acc: "t-acc", ok: "t-ok", dim: "t-dim", link: "t-link", bold: "t-bold", border: "t-border" };
+function CardView({ lines, bare }: { lines: Line[]; bare?: boolean }) {
+  return (
+    <pre className={bare ? "t-pre" : "t-pre t-card"}>
+      {lines.map((l, i) => (
+        <span key={i}>
+          {l.map((s, j) =>
+            s.tone === "link" && /^https?:|@/.test(s.t)
+              ? <a key={j} className="t-link" href={s.t.includes("@") && !s.t.startsWith("http") ? `mailto:${s.t}` : s.t} target="_blank" rel="noopener">{s.t}</a>
+              : <span key={j} className={s.tone ? TONE[s.tone] : undefined}>{s.t}</span>,
+          )}
+          {"\n"}
+        </span>
+      ))}
+    </pre>
+  );
+}
+
+const FORTUNES = [
+  "Folders are routes. Routes are folders. Everything is a burger.",
+  "A decade of code, and the hardest bug is still a missing await.",
+  "Laravel taught me taste, Express taught me freedom, Bun taught me speed.",
+  "The best API is the one you only have to document once.",
+  "Chai first. Then commit.",
+  "If it compiled on the first try, check that you saved the file.",
+  "Make it work, make it right, make it fast. Bun handles the last one.",
+  "Validation at the edge saves debugging in the middle.",
+];
+const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
+
+function cowsay(text: string) {
+  const words = text.replace(/\s+/g, " ").trim().split(" ");
+  const lines: string[] = [];
+  let cur = "";
+  for (const w of words) {
+    if ((cur + " " + w).trim().length > 38) { if (cur) lines.push(cur); cur = w; }
+    else cur = (cur + " " + w).trim();
+  }
+  if (cur) lines.push(cur);
+  const w = Math.max(...lines.map((l) => l.length));
+  const body = lines.length === 1
+    ? [`< ${lines[0]} >`]
+    : lines.map((l, i) => {
+        const [a, b] = i === 0 ? ["/", "\\"] : i === lines.length - 1 ? ["\\", "/"] : ["|", "|"];
+        return `${a} ${l.padEnd(w)} ${b}`;
+      });
+  return [` ${"_".repeat(w + 2)}`, ...body, ` ${"-".repeat(w + 2)}`,
+    "        \\   ^__^",
+    "         \\  (oo)\\_______",
+    "            (__)\\       )\\/\\",
+    "                ||----w |",
+    "                ||     ||",
+  ].join("\n");
+}
 
 /* ---------- virtual filesystem ---------- */
 const HOME = "~";
@@ -245,15 +304,20 @@ export const COMMANDS: Record<string, Cmd> = {
   },
   burgerapi: {
     desc: "About the framework Isfhan built",
-    run: (_a, c) =>
+    run: async (_a, c) => {
+      const { burger } = await loadProjects();
       c.print(
         <div>
           <p><Acc>BurgerAPI</Acc>: {burgerApi.tagline}.</p>
+          {burger?.downloads > 0 && (
+            <p><Ok>★ {burger.stars}</Ok> stars  <Ok>{burger.downloads.toLocaleString("en-US")}</Ok> npm downloads in 30 days  <Dim>v{burger.version}</Dim></p>
+          )}
           <p>Pakistan’s first Bun.js framework. File routing, lifecycle hooks, Zod, Valibot or ArkType validation, OpenAPI 3.1 docs, plugins, and it runs on Bun, Node, Workers, Deno and Vercel.</p>
           <p className="t-gap"><Dim>Make one right here:</Dim> <Run cmd={burgerApi.create} /></p>
           <p><Dim>Or read:</Dim> <A href={burgerApi.site}>burger-api.com</A> <A href={burgerApi.github}>GitHub</A></p>
         </div>,
-      ),
+      );
+    },
   },
   bunx: {
     desc: "Create a BurgerAPI project",
@@ -305,9 +369,23 @@ export const COMMANDS: Record<string, Cmd> = {
     },
   },
   curl: {
-    desc: "Call the dev server",
-    hidden: true,
+    desc: "Isfhan’s profile card, the terminal way",
+    usage: `curl ${SITE_HOST}`,
     run: async (a, c) => {
+      const target = a.find((x) => !x.startsWith("-")) ?? "";
+      if (!target || target.includes(SITE_HOST) || /isfhan/i.test(target)) {
+        if (!target) c.print(<Dim>curl: no URL given, so here’s the one that matters:</Dim>);
+        await c.sleep(220);
+        const { burger } = await loadProjects();
+        c.print(<CardView lines={cardBody(burger)} />);
+        c.print(<CardView lines={[cardFooter]} bare />);
+        c.print(<Dim>Works in your real terminal too: <span className="t-acc">curl {SITE_HOST}</span></Dim>);
+        return;
+      }
+      if (!/^(https?:\/\/)?(localhost|127\.0\.0\.1)/.test(target)) {
+        c.print(<Err>curl: (6) Could not resolve host: {target.replace(/^https?:\/\//, "").split("/")[0]}. <Dim>This terminal only reaches</Dim> <Run cmd={`curl ${SITE_HOST}`} /></Err>);
+        return;
+      }
       if (!c.state.serving) { c.print(<Err>curl: (7) Failed to connect. Start the server with bun run dev.</Err>); return; }
       const m = (a[0] || "").match(/\/api\/users\/([^/\s]+)/);
       await c.sleep(180);
@@ -461,6 +539,23 @@ export const COMMANDS: Record<string, Cmd> = {
   hire: { desc: "Same as sudo hire isfhan", hidden: true, run: (_a, c) => COMMANDS.sudo.run(["hire", "isfhan"], c) },
   chai: { desc: "Karachi fuel", hidden: true, run: (_a, c) => c.print("Brewing doodh patti… ☕ ready. Back to work.") },
   rm: { desc: "", hidden: true, run: (_a, c) => c.print(<Err>Not today.</Err>) },
+  matrix: {
+    desc: "Follow the white bun",
+    run: (_a, c) => new Promise<void>((done) => c.print(<Matrix onDone={done} />)),
+  },
+  snake: {
+    desc: "Eat as many burgers as you can",
+    run: (_a, c) => new Promise<void>((done) => c.print(<Snake onDone={() => done()} />)),
+  },
+  cowsay: {
+    desc: "A cow with opinions",
+    usage: "cowsay <text>",
+    run: (a, c) => c.print(<pre className="t-pre">{cowsay(a.join(" ") || pick(FORTUNES))}</pre>),
+  },
+  fortune: {
+    desc: "Developer wisdom from Karachi",
+    run: (_a, c) => c.print(<span>{pick(FORTUNES)} <Dim>Pipe it:</Dim> <Run cmd="cowsay" /></span>),
+  },
   clear: { desc: "Clear the screen", run: (_a, c) => c.clear() },
   exit: { desc: "Close the terminal", run: (_a, c) => c.exit() },
 };
@@ -472,6 +567,8 @@ COMMANDS.exp = { ...COMMANDS.experience, hidden: true };
 COMMANDS.socials = { ...COMMANDS.contact, hidden: true };
 COMMANDS.ll = { ...COMMANDS.ls, hidden: true };
 COMMANDS.repos = { ...COMMANDS.projects, hidden: true };
+COMMANDS.game = { ...COMMANDS.snake, hidden: true };
+COMMANDS.wget = { ...COMMANDS.curl, hidden: true };
 
 export function completions(cwd: string, project: string | null): string[] {
   const files = Object.keys(FILES[cwd] ?? {});
@@ -482,6 +579,9 @@ export function completions(cwd: string, project: string | null): string[] {
     ...APPS.map((a) => `open ${a.id}`),
     burgerApi.create,
     "sudo hire isfhan",
+    `curl ${SITE_HOST}`,
+    "open projects npm",
+    ...peekProjects().repos.flatMap((r) => [`open projects ${r.name}`, ...(cwd === REPOS_DIR ? [`cat ${r.name}`] : [])]),
     ...(project ? [`cd ${project}`, "bun run dev"] : []),
   ];
 }

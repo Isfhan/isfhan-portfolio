@@ -3,6 +3,7 @@
 import { burgerApi } from "@/lib/data";
 import { useOS } from "@/components/os/context";
 import { Glyph } from "@/components/os/Icons";
+import BurgerStats from "./BurgerStats";
 
 function highlight(code: string) {
   // tiny highlighter for the one sample we show
@@ -39,6 +40,8 @@ export default function BurgerApi() {
         <a className="btn" href={burgerApi.site} target="_blank" rel="noopener">Docs {Glyph.external}</a>
         <a className="btn" href={burgerApi.github} target="_blank" rel="noopener">GitHub {Glyph.external}</a>
       </div>
+
+      <BurgerStats />
 
       <blockquote className="burger-quote">
         <p>{burgerApi.origin}</p>

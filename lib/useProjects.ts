@@ -32,3 +32,6 @@ export function useProjects() {
 }
 
 export const savedProjects = base;
+
+/** Whatever is loaded right now, without waiting: live data if it has arrived, else the saved copy. */
+export const peekProjects = (): ProjectsData => cache ?? base;

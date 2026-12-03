@@ -45,6 +45,16 @@ export default function Terminal() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, busy]);
 
+  // when a program like snake hands the terminal back, put the cursor back in the prompt
+  const wasBusy = useRef(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) {
+      const a = document.activeElement;
+      if (!a || a === document.body || scroller.current?.contains(a)) inputRef.current?.focus({ preventScroll: true });
+    }
+    wasBusy.current = busy;
+  }, [busy]);
+
   const execute = useCallback(
     async (raw: string) => {
       const cmdline = raw.trim();
@@ -123,11 +133,15 @@ export default function Terminal() {
       e.preventDefault();
       const v = input.trimStart();
       if (!v) return;
-      const opts = [...new Set(completions(cwd, state.current.project).filter((c) => c.startsWith(v)))];
+      const opts = [...new Set(completions(cwd, state.current.project).filter((c) => c.startsWith(v)))].sort();
       if (opts.length === 1) setInput(opts[0] + (opts[0].includes(" ") ? "" : " "));
       else if (opts.length > 1) {
+        // like bash: first fill in what every match shares, list them on the next Tab
+        let common = opts[0];
+        for (const o of opts) while (!o.startsWith(common)) common = common.slice(0, -1);
+        if (common.length > v.length) { setInput(common); return; }
         print(<span><Prompt cwd={cwd} /> {v}</span>);
-        print(<span className="t-ls">{opts.map((o) => <Run key={o} cmd={o} />)}</span>);
+        print(<span className="t-ls">{opts.slice(0, 40).map((o) => <Run key={o} cmd={o} />)}{opts.length > 40 && <span className="t-dim">…and {opts.length - 40} more</span>}</span>);
       }
     } else if (e.key === "l" && e.ctrlKey) {
       e.preventDefault();
@@ -174,7 +188,7 @@ export default function Terminal() {
         </label>
       </div>
       <div className="term-chips" aria-label="Suggested commands">
-        {["help", "about", "neofetch", "experience", burgerApi.create, "sudo hire isfhan"].map((c) => (
+        {["help", "about", "neofetch", "projects", burgerApi.create, "snake", "matrix", "sudo hire isfhan"].map((c) => (
           <Run key={c} cmd={c}>{c.startsWith("bunx") ? "create a BurgerAPI app" : c}</Run>
         ))}
       </div>

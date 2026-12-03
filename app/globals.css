@@ -373,6 +373,54 @@ html.boot-done .boot { opacity: 0; }
 .boot-logo { box-shadow: 0 0 0 3px rgba(224, 162, 31, 0.85), 0 18px 40px -10px rgba(0, 0, 0, 0.6); }
 .brand .os-logo { box-shadow: 0 0 0 1.5px rgba(245, 207, 115, 0.7); }
 
+/* burgerapi live numbers */
+.bstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 22px; }
+.bstat {
+  display: flex; flex-direction: column; gap: 2px; padding: 11px 14px; border-radius: 10px;
+  background: var(--soft); border: 1px solid var(--line); color: inherit; text-decoration: none; min-width: 0;
+}
+.app a.bstat { color: var(--ink); }
+a.bstat:hover { border-color: var(--muted); }
+.app .bstat-label { margin: 0; font-size: 12.5px; color: var(--muted); }
+.app .bstat-value { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.app .bstat-mono { font: 600 15px/1.9 var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bstat-dl { grid-column: 1 / -1; }
+.bstat-dl .spark-plot { height: 64px; }
+.app.burger { container-type: inline-size; }
+@container (max-width: 400px) {
+  .bstats { grid-template-columns: 1fr 1fr; }
+  .bstat-ver { grid-column: 1 / -1; }
+}
+.app .bstat-src { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+.bstat-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); flex: none; }
+.bstat-dot.is-live { background: var(--lettuce); box-shadow: 0 0 0 3px rgba(79, 163, 95, 0.22); }
+
+.spark { margin: 6px 0 0; }
+.spark-plot { position: relative; height: 56px; cursor: crosshair; touch-action: pan-y; }
+.spark-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.spark-line { fill: none; stroke: var(--green-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark-area { fill: var(--green-ink); opacity: 0.12; }
+.spark-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+.spark-dot {
+  position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: var(--green-ink); box-shadow: 0 0 0 2px var(--soft); pointer-events: none;
+}
+.spark-dot.is-last { background: var(--mustard-ink); }
+.spark-tip {
+  position: absolute; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; pointer-events: none;
+  font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--chrome); z-index: 1;
+}
+.spark-tip.is-left { transform: translateX(-100%); }
+.spark-cap { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.ship-stats {
+  all: unset; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  margin: 2px 0 12px; font-size: 13px; color: rgba(247, 241, 230, 0.82);
+}
+.ship-stats b { color: #f5cf73; font-weight: 650; }
+.ship-stats:hover { color: var(--cream); }
+.ship-ver { font: 11.5px var(--mono); padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); }
+
 /* burgerapi */
 .burger-hero { display: flex; gap: 18px; align-items: center; }
 .burger-hero h1 { font-size: 34px; }
@@ -486,6 +534,43 @@ html.boot-done .boot { opacity: 0; }
   padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14);
 }
 .term-chips .t-run:hover { border-color: #f3c969; color: #f3c969; }
+
+/* terminal programs: card, matrix, snake */
+.app.term { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+.t-card { line-height: 1.45; display: inline-block; max-width: 100%; margin: 6px 0 !important; padding: 14px 20px; border: 1px solid #3f7a58; border-radius: 10px; }
+.t-bold { font-weight: 700; }
+.t-border { color: #4f8f6a; }
+.fx { position: relative; margin: 6px 0; outline: none; }
+.fx:focus-visible { outline: 2px solid var(--mustard); outline-offset: 3px; border-radius: 8px; }
+.fx-hint { margin: 4px 0 0 !important; font-size: 11.5px; color: var(--term-dim); }
+.fx-matrix { cursor: pointer; }
+.fx-matrix canvas { display: block; width: 100%; border-radius: 8px; background: #17140f; }
+.fx-matrix-msg {
+  position: absolute; left: 0; right: 0; top: 108px; margin: 0 !important; text-align: center;
+  font-size: 20px; font-weight: 700; color: #f3e8c8; text-shadow: 0 0 12px rgba(139, 212, 154, 0.9);
+}
+.fx-caret { display: inline-block; width: 0.55em; height: 1em; margin-left: 3px; vertical-align: -0.12em; background: #8bd49a; animation: fx-blink 1s steps(1) infinite; }
+@keyframes fx-blink { 50% { opacity: 0; } }
+.fx-snake { display: flex; flex-direction: column; align-items: flex-start; max-width: 100%; }
+.fx-hud { display: flex; gap: 16px; margin: 0 0 6px !important; font-size: 12.5px; color: var(--term-dim); }
+.fx-hud span:first-child { color: #f3c969; font-weight: 700; }
+.fx-hud b { color: var(--term-ink); font-weight: 600; }
+.fx-board { position: relative; touch-action: none; }
+.fx-board canvas { display: block; border-radius: 8px; background: #221e18; border: 1px solid rgba(255, 255, 255, 0.08); }
+.fx-over {
+  position: absolute; inset: 0; margin: 0 !important; display: grid; place-items: center; text-align: center; padding: 12px;
+  font-size: 14px; color: var(--term-ink); background: rgba(23, 20, 15, 0.55); border-radius: 8px;
+}
+.fx-pad { display: none; }
+@media (pointer: coarse) {
+  .fx-pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 44px); gap: 6px; justify-content: center; margin-top: 10px; }
+  .fx-pad button { all: unset; display: grid; place-items: center; border-radius: 10px; background: rgba(255, 255, 255, 0.08); color: var(--term-ink); font-size: 20px; }
+  .fx-pad button:active { background: rgba(243, 201, 105, 0.3); }
+  .fx-pad .fx-up { grid-column: 2; grid-row: 1; }
+  .fx-pad .fx-left { grid-column: 1; grid-row: 2; }
+  .fx-pad .fx-down { grid-column: 2; grid-row: 2; }
+  .fx-pad .fx-right { grid-column: 3; grid-row: 2; }
+}
 
 /* ===================== 404 ===================== */
 .nf { height: 100%; display: grid; place-content: center; gap: 16px; text-align: center; color: var(--cream); }
